@@ -186,7 +186,7 @@ export const getPendingExercises: GetPendingExercises = (
     (session) => session.exercises,
   );
   const pendingExercises = weeklyExercises.filter(
-    (exercise) => !exercise.isCompleted,
+    (exercise) => exercise.status === "pending",
   );
   return pendingExercises;
 };

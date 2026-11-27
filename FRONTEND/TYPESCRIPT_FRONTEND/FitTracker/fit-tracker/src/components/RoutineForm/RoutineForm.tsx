@@ -32,7 +32,7 @@ export const RoutineForm = ({
         return {
           ...exercise,
           id: Date.now(),
-          isCompleted: false,
+          status: "pending",
           caloriesBurned: calculateCalories(exercise),
         };
 
@@ -40,14 +40,14 @@ export const RoutineForm = ({
         return {
           ...exercise,
           id: Date.now(),
-          isCompleted: false,
+          status: "pending",
         };
 
       case "flexibility":
         return {
           ...exercise,
           id: Date.now(),
-          isCompleted: false,
+          status: "pending",
           comment: flexibilityComment,
         };
     }

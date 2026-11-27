@@ -1,18 +1,19 @@
 import type { CardioExercise } from "./cardioExercise";
 import type { StrengthExercise } from "./strengthExercise";
 import type { FlexibilityExercise } from "./flexibilityExercise";
+import type { WorkoutStatus } from "./workoutStatus";
 
 export interface CardioRoutineExercise extends CardioExercise {
-  isCompleted: boolean;
+  status: WorkoutStatus;
   caloriesBurned: number;
 }
 
 export interface StrengthRoutineExercise extends StrengthExercise {
-  isCompleted: boolean;
+  status: WorkoutStatus;
 }
 
 export interface FlexibilityRoutineExercise extends FlexibilityExercise {
-  isCompleted: boolean;
+  status: WorkoutStatus;
   comment?: string;
 }
 

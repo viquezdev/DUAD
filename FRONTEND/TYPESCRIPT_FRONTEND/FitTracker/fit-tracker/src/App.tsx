@@ -147,7 +147,10 @@ function App() {
                   exercise.id === exerciseId
                     ? {
                         ...exercise,
-                        isCompleted: !exercise.isCompleted,
+                        status:
+                          exercise.status === "completed"
+                            ? "pending"
+                            : "completed",
                       }
                     : exercise,
                 ),

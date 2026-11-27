@@ -41,11 +41,11 @@ export const RoutineView = ({
 
       {routine.sessions.map((session) => {
         const completedExercises = session.exercises.filter(
-          (exercise) => exercise.isCompleted,
+          (exercise) => exercise.status === "completed",
         ).length;
 
         const pendingExercises = session.exercises.filter(
-          (exercise) => !exercise.isCompleted,
+          (exercise) => exercise.status === "pending",
         ).length;
 
         return (
@@ -59,7 +59,7 @@ export const RoutineView = ({
                 <label>
                   <input
                     type="checkbox"
-                    checked={exercise.isCompleted}
+                    checked={exercise.status === "completed"}
                     onChange={() => {
                       onToggleExercise(session.day, exercise.id);
                     }}
