@@ -28,6 +28,7 @@ import {
 import { RoutineForm } from "./components/RoutineForm/RoutineForm";
 import type { User } from "./types/user";
 import { ExerciseCatalog } from "./components/ExerciseCatalog/ExerciseCatalog";
+import ExerciseSearch from "./components/ExerciseSearch/ExerciseSearch";
 import "./App.css";
 
 function App() {
@@ -118,9 +119,10 @@ function App() {
       }),
     );
   };
-  const handleToggleExercise = (
+  const handleUpdateExerciseStatus = (
     day: DayOfWeek,
     exerciseId: RoutineExercise["id"],
+    status: RoutineExercise["status"],
   ) => {
     if (selectedUserId === null) {
       return;
@@ -147,10 +149,7 @@ function App() {
                   exercise.id === exerciseId
                     ? {
                         ...exercise,
-                        status:
-                          exercise.status === "completed"
-                            ? "pending"
-                            : "completed",
+                        status: status,
                       }
                     : exercise,
                 ),
@@ -161,6 +160,7 @@ function App() {
       }),
     );
   };
+
   const handleAssignUser = (instructorId: InstructorId, userId: UserId) => {
     const userExists = users.some((user) => user.id === userId);
 
@@ -389,8 +389,8 @@ function App() {
           {selectedUser?.routine && (
             <RoutineView
               routine={selectedUser.routine}
-              onToggleExercise={handleToggleExercise}
               onUpdateSessionComment={handleUpdateSessionComment}
+              onUpdateExerciseStatus={handleUpdateExerciseStatus}
             />
           )}
 
@@ -400,6 +400,7 @@ function App() {
               restRecommendation={restRecommendation}
             />
           )}
+          <ExerciseSearch />
         </section>
       </main>
     </>

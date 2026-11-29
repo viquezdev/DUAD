@@ -1,6 +1,7 @@
 import type { WeeklyRoutine } from "../../types/weeklyRoutine";
 import type { DayOfWeek } from "../../types/dayOfWeek";
 import type { RoutineExercise } from "../../types/routineExercise";
+import type { WorkoutStatus } from "../../types/workoutStatus";
 import {
   calculateTotalCalories,
   calculateAverageCalories,
@@ -11,8 +12,13 @@ import "./RoutineView.css";
 
 interface RoutineViewProps {
   routine: WeeklyRoutine;
-  onToggleExercise: (day: DayOfWeek, exerciseId: RoutineExercise["id"]) => void;
+
   onUpdateSessionComment: (day: DayOfWeek, comment: string) => void;
+  onUpdateExerciseStatus: (
+    day: DayOfWeek,
+    exerciseId: RoutineExercise["id"],
+    status: RoutineExercise["status"],
+  ) => void;
 }
 
 function describeRoutineExercise(exercise: RoutineExercise): string {
@@ -26,9 +32,13 @@ function describeRoutineExercise(exercise: RoutineExercise): string {
   }
 }
 
+function isWorkoutStatus(value: string): value is WorkoutStatus {
+  return value === "pending" || value === "completed" || value === "skipped";
+}
+
 export const RoutineView = ({
   routine,
-  onToggleExercise,
+  onUpdateExerciseStatus,
   onUpdateSessionComment,
 }: RoutineViewProps) => {
   const totalCalories = calculateTotalCalories(routine);
@@ -57,14 +67,24 @@ export const RoutineView = ({
             {session.exercises.map((exercise) => (
               <div key={exercise.id}>
                 <label>
-                  <input
-                    type="checkbox"
-                    checked={exercise.status === "completed"}
-                    onChange={() => {
-                      onToggleExercise(session.day, exercise.id);
-                    }}
-                  />
                   <p>{describeRoutineExercise(exercise)}</p>
+                  <select
+                    value={exercise.status}
+                    onChange={(e) => {
+                      const newStatus = e.target.value;
+                      if (isWorkoutStatus(newStatus)) {
+                        onUpdateExerciseStatus(
+                          session.day,
+                          exercise.id,
+                          newStatus,
+                        );
+                      }
+                    }}
+                  >
+                    <option value="pending">Pendiente</option>
+                    <option value="completed">Completado</option>
+                    <option value="skipped">Saltado</option>
+                  </select>
                   {exercise.category === "flexibility" && exercise.comment && (
                     <p className="exercise-comment">
                       Comentario: {exercise.comment}
