@@ -5,13 +5,19 @@ import type { HeartRateZone } from "../../types/heartRateZone";
 import type { NewExercise } from "../../types/exercise";
 import "./ExerciseForm.css";
 
-export const ExerciseForm = ({ onSubmit }: ExerciseFormProps) => {
-  const [name, setName] = useState<string>("");
+export const ExerciseForm = ({
+  onSubmit,
+  initialValues,
+  lockCategory = false,
+}: ExerciseFormProps) => {
+  const [name, setName] = useState<string>(initialValues?.name ?? "");
   const [duration, setDuration] = useState<number>(0);
   const [caloriesPerMinute, setCaloriesPerMinute] =
     useState<CaloriesPerMinute>(0);
   const [distance, setDistance] = useState<number>(0);
-  const [category, setCategory] = useState<Category>("cardio");
+  const [category, setCategory] = useState<Category>(
+    initialValues?.category ?? "cardio",
+  );
   const [heartRateZone, setHeartRateZone] = useState<HeartRateZone>(1);
   const [sets, setSets] = useState<number>(0);
   const [reps, setReps] = useState<number>(0);
@@ -77,6 +83,7 @@ export const ExerciseForm = ({ onSubmit }: ExerciseFormProps) => {
         <select
           id="category"
           value={category}
+          disabled={lockCategory}
           onChange={(e) => setCategory(e.target.value as Category)}
         >
           <option value="cardio">Cardio</option>
@@ -188,6 +195,8 @@ export const ExerciseForm = ({ onSubmit }: ExerciseFormProps) => {
 
 interface ExerciseFormProps {
   onSubmit: (data: NewExercise) => void;
+  initialValues?: Pick<NewExercise, "name" | "category">;
+  lockCategory?: boolean;
 }
 
 export default ExerciseForm;

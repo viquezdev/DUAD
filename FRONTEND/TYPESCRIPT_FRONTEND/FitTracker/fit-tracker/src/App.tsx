@@ -38,6 +38,19 @@ function App() {
   const selectedUser = users.find((user) => user.id === selectedUserId) || null;
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [profileType, setProfileType] = useState<"user" | "instructor">("user");
+  const [selectedApiExercise, setSelectedApiExercise] = useState<Pick<
+    NewExercise,
+    "name" | "category"
+  > | null>(null);
+  const handleSelectApiExercise = (
+    exercise: Pick<NewExercise, "name" | "category">,
+  ) => {
+    setSelectedApiExercise(exercise);
+  };
+  const handleApiExerciseSubmit = (data: NewExercise) => {
+    handleExerciseSubmit(data);
+    setSelectedApiExercise(null);
+  };
   const handleUserSubmit = (data: UserFormData) => {
     const newUserId = users.length + 1;
     setUsers((currentUsers) => [
@@ -400,7 +413,18 @@ function App() {
               restRecommendation={restRecommendation}
             />
           )}
-          <ExerciseSearch />
+          <ExerciseSearch onSelectExercise={handleSelectApiExercise} />
+          {selectedApiExercise && (
+            <section className="card">
+              <h2>Completar ejercicio de API Ninjas</h2>
+
+              <ExerciseForm
+                initialValues={selectedApiExercise}
+                lockCategory
+                onSubmit={handleApiExerciseSubmit}
+              />
+            </section>
+          )}
         </section>
       </main>
     </>

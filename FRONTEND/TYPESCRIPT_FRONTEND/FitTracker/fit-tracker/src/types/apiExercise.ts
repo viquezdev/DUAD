@@ -1,9 +1,9 @@
 export interface ApiExercise {
-  name?: unknown;
-  type?: unknown;
-  muscle?: unknown;
-  difficulty?: unknown;
-  instructions?: unknown;
-  equipments?: unknown;
-  safety_info?: unknown;
+  name: string;
+  type: string;
+  muscle: string;
+  difficulty: string;
+  instructions: string;
+  equipments: string[];
+  safety_info?: string;
 }
