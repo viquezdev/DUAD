@@ -119,7 +119,8 @@
 
 .api-search-controls {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: stretch;
   gap: 1rem;
 }
 

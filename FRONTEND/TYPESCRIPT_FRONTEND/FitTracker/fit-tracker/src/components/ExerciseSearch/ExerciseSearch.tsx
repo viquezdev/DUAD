@@ -12,6 +12,21 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
   const [error, setError] = useState<string | null>(null);
   const [validExercises, setValidExercises] = useState<ApiExercise[]>([]);
   const [invalidExercises, setInvalidExercises] = useState<unknown[]>([]);
+  const [filterName, setFilterName] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [filterDifficulty, setFilterDifficulty] = useState("");
+  const filteredExercises = validExercises.filter((exercise) => {
+    const matchesName = exercise.name
+      .toLowerCase()
+      .includes(filterName.toLowerCase());
+
+    const matchesType = filterType === "" || exercise.type === filterType;
+
+    const matchesDifficulty =
+      filterDifficulty === "" || exercise.difficulty === filterDifficulty;
+
+    return matchesName && matchesType && matchesDifficulty;
+  });
   const handleSearch = async () => {
     if (!muscle) {
       setError("Seleccione un grupo muscular.");
@@ -72,6 +87,43 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
               <option value="calves">Pantorrillas</option>
             </select>
           </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-name">Filtrar por nombre</label>
+            <input
+              id="filter-name"
+              type="text"
+              value={filterName}
+              onChange={(event) => setFilterName(event.target.value)}
+              placeholder="Ej. bench press"
+            />
+          </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-type">Filtrar por tipo</label>
+            <select
+              id="filter-type"
+              value={filterType}
+              onChange={(event) => setFilterType(event.target.value)}
+            >
+              <option value="">Todos los tipos</option>
+              <option value="strength">Fuerza</option>
+              <option value="cardio">Cardio</option>
+              <option value="stretching">Flexibilidad</option>
+            </select>
+          </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-difficulty">Filtrar por dificultad</label>
+
+            <select
+              id="filter-difficulty"
+              value={filterDifficulty}
+              onChange={(event) => setFilterDifficulty(event.target.value)}
+            >
+              <option value="">Todas las dificultades</option>
+              <option value="beginner">Principiante</option>
+              <option value="intermediate">Intermedio</option>
+              <option value="expert">Experto</option>
+            </select>
+          </div>
 
           <button
             className="api-search-button"
@@ -89,9 +141,9 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
           </p>
         )}
       </section>
-
+      <p>Resultados encontrados: {filteredExercises.length}</p>
       <div className="api-exercise-list">
-        {validExercises.map((exercise, index) => (
+        {filteredExercises.map((exercise, index) => (
           <article
             className="api-exercise-card"
             key={`${exercise.name}-${index}`}
