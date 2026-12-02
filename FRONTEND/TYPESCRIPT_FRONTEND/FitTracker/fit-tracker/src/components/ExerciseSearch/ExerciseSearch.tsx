@@ -1,0 +1,277 @@
+import { useState } from "react";
+import { searchExercises } from "../../services/exerciseApi";
+import { isValidApiExercise } from "../../utils/validateApiExercise";
+import type { ApiExercise } from "../../types/apiExercise";
+import type { NewExercise } from "../../types/exercise";
+import { transformApiExercise } from "../../utils/transformApiExercise";
+import type { SearchHistory } from "../../types/searchHistory";
+import "./ExerciseSearch.css";
+
+function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
+  const [muscle, setMuscle] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [validExercises, setValidExercises] = useState<ApiExercise[]>([]);
+  const [invalidExercises, setInvalidExercises] = useState<unknown[]>([]);
+  const [filterName, setFilterName] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [filterDifficulty, setFilterDifficulty] = useState("");
+  const filteredExercises = validExercises.filter((exercise) => {
+    const matchesName = exercise.name
+      .toLowerCase()
+      .includes(filterName.toLowerCase());
+
+    const matchesType = filterType === "" || exercise.type === filterType;
+
+    const matchesDifficulty =
+      filterDifficulty === "" || exercise.difficulty === filterDifficulty;
+
+    return matchesName && matchesType && matchesDifficulty;
+  });
+  const [searchHistory, setSearchHistory] = useState<SearchHistory[]>([]);
+  const handleSearch = async () => {
+    if (!muscle) {
+      setError("Seleccione un grupo muscular.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      setValidExercises([]);
+      setInvalidExercises([]);
+
+      const results = await searchExercises(muscle);
+      const valid = results.filter(isValidApiExercise);
+      const invalid = results.filter(
+        (exercise) => !isValidApiExercise(exercise),
+      );
+      setValidExercises(valid);
+      setInvalidExercises(invalid);
+      setSearchHistory((currentHistory) => [
+        ...currentHistory,
+        {
+          muscle,
+          date: new Date().toISOString(),
+          validCount: valid.length,
+          invalidCount: invalid.length,
+        },
+      ]);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Ocurrió un error inesperado.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <section>
+      <section className="api-search">
+        <div className="api-search-heading">
+          <h2>Buscar ejercicios externos</h2>
+          <p>
+            Encuentra ejercicios según el grupo muscular que deseas trabajar.
+          </p>
+        </div>
+
+        <div className="api-search-controls">
+          <div className="api-search-field">
+            <label htmlFor="muscle">Grupo muscular</label>
+
+            <select
+              id="muscle"
+              value={muscle}
+              onChange={(event) => {
+                setMuscle(event.target.value);
+                setError(null);
+              }}
+            >
+              <option value="">Seleccione un grupo muscular</option>
+              <option value="biceps">Bíceps</option>
+              <option value="chest">Pecho</option>
+              <option value="triceps">Tríceps</option>
+              <option value="quadriceps">Cuádriceps</option>
+              <option value="hamstrings">Isquiotibiales</option>
+              <option value="abdominals">Abdominales</option>
+              <option value="glutes">Glúteos</option>
+              <option value="calves">Pantorrillas</option>
+            </select>
+          </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-name">Filtrar por nombre</label>
+            <input
+              id="filter-name"
+              type="text"
+              value={filterName}
+              onChange={(event) => setFilterName(event.target.value)}
+              placeholder="Ej. bench press"
+            />
+          </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-type">Filtrar por tipo</label>
+            <select
+              id="filter-type"
+              value={filterType}
+              onChange={(event) => setFilterType(event.target.value)}
+            >
+              <option value="">Todos los tipos</option>
+              <option value="strength">Fuerza</option>
+              <option value="cardio">Cardio</option>
+              <option value="stretching">Flexibilidad</option>
+            </select>
+          </div>
+          <div className="api-search-field">
+            <label htmlFor="filter-difficulty">Filtrar por dificultad</label>
+
+            <select
+              id="filter-difficulty"
+              value={filterDifficulty}
+              onChange={(event) => setFilterDifficulty(event.target.value)}
+            >
+              <option value="">Todas las dificultades</option>
+              <option value="beginner">Principiante</option>
+              <option value="intermediate">Intermedio</option>
+              <option value="expert">Experto</option>
+            </select>
+          </div>
+
+          <button
+            className="api-search-button"
+            type="button"
+            onClick={handleSearch}
+            disabled={loading || !muscle}
+          >
+            {loading ? "Buscando..." : "Buscar ejercicios"}
+          </button>
+        </div>
+
+        {error && (
+          <p className="api-search-error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+      <p>Resultados encontrados: {filteredExercises.length}</p>
+      <div className="api-exercise-list">
+        {filteredExercises.map((exercise, index) => (
+          <article
+            className="api-exercise-card"
+            key={`${exercise.name}-${index}`}
+          >
+            <div className="api-exercise-header">
+              <h3>{exercise.name}</h3>
+              <span className="api-exercise-difficulty">
+                {exercise.difficulty}
+              </span>
+            </div>
+
+            <div className="api-exercise-info">
+              <p>
+                <strong>Tipo:</strong> {exercise.type}
+              </p>
+              <p>
+                <strong>Músculo:</strong> {exercise.muscle}
+              </p>
+              <p>
+                <strong>Equipamiento:</strong>{" "}
+                {exercise.equipments.length > 0
+                  ? exercise.equipments.join(", ")
+                  : "Sin equipamiento"}
+              </p>
+            </div>
+
+            <p className="api-exercise-instructions">{exercise.instructions}</p>
+
+            <button
+              type="button"
+              onClick={() => {
+                const transformedExercise = transformApiExercise(exercise);
+
+                if (transformedExercise === null) return;
+
+                onSelectExercise(transformedExercise);
+              }}
+            >
+              Seleccionar ejercicio
+            </button>
+          </article>
+        ))}
+      </div>
+
+      {invalidExercises.length > 0 && (
+        <section className="invalid-exercises">
+          <div className="invalid-exercises-heading">
+            <div>
+              <h3>Ejercicios con datos incompletos</h3>
+              <p>
+                Estos ejercicios no cumplen los requisitos para ser registrados.
+              </p>
+            </div>
+
+            <span className="invalid-exercises-count">
+              {invalidExercises.length}
+            </span>
+          </div>
+
+          <div className="invalid-exercises-list">
+            {invalidExercises.map((exercise, index) => (
+              <article className="invalid-exercise-card" key={index}>
+                <div className="invalid-exercise-title">
+                  <span className="invalid-exercise-icon">!</span>
+                  <h4>Ejercicio #{index + 1}</h4>
+                </div>
+
+                <p>
+                  <strong>Nombre:</strong>{" "}
+                  {typeof exercise === "object" &&
+                  exercise !== null &&
+                  "name" in exercise &&
+                  typeof exercise.name === "string"
+                    ? exercise.name
+                    : "Nombre no disponible"}
+                </p>
+
+                <p className="invalid-exercise-message">
+                  <strong>Estado:</strong> ejercicios con datos incompletos.
+                </p>
+
+                <span className="invalid-exercise-label">
+                  No se puede registrar
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="search-history">
+        <h3>Historial de búsquedas</h3>
+
+        {searchHistory.length === 0 ? (
+          <p>Aún no has realizado búsquedas.</p>
+        ) : (
+          <ul>
+            {searchHistory.map((search, index) => (
+              <li key={`${search.date}-${index}`}>
+                <strong>Grupo muscular:</strong> {search.muscle}
+                {" | "}
+                <strong>Fecha:</strong>{" "}
+                {new Date(search.date).toLocaleString("es-CR")}
+                {" | "}
+                <strong>Válidos:</strong> {search.validCount}
+                {" | "}
+                <strong>Inválidos:</strong> {search.invalidCount}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </section>
+  );
+}
+
+interface ExerciseSearchProps {
+  onSelectExercise: (exercise: Pick<NewExercise, "name" | "category">) => void;
+}
+
+export default ExerciseSearch;
