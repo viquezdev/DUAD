@@ -4,6 +4,7 @@ import { isValidApiExercise } from "../../utils/validateApiExercise";
 import type { ApiExercise } from "../../types/apiExercise";
 import type { NewExercise } from "../../types/exercise";
 import { transformApiExercise } from "../../utils/transformApiExercise";
+import type { SearchHistory } from "../../types/searchHistory";
 import "./ExerciseSearch.css";
 
 function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
@@ -27,6 +28,7 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
 
     return matchesName && matchesType && matchesDifficulty;
   });
+  const [searchHistory, setSearchHistory] = useState<SearchHistory[]>([]);
   const handleSearch = async () => {
     if (!muscle) {
       setError("Seleccione un grupo muscular.");
@@ -46,6 +48,15 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
       );
       setValidExercises(valid);
       setInvalidExercises(invalid);
+      setSearchHistory((currentHistory) => [
+        ...currentHistory,
+        {
+          muscle,
+          date: new Date().toISOString(),
+          validCount: valid.length,
+          invalidCount: invalid.length,
+        },
+      ]);
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "Ocurrió un error inesperado.",
@@ -233,6 +244,28 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
           </div>
         </section>
       )}
+      <section className="search-history">
+        <h3>Historial de búsquedas</h3>
+
+        {searchHistory.length === 0 ? (
+          <p>Aún no has realizado búsquedas.</p>
+        ) : (
+          <ul>
+            {searchHistory.map((search, index) => (
+              <li key={`${search.date}-${index}`}>
+                <strong>Grupo muscular:</strong> {search.muscle}
+                {" | "}
+                <strong>Fecha:</strong>{" "}
+                {new Date(search.date).toLocaleString("es-CR")}
+                {" | "}
+                <strong>Válidos:</strong> {search.validCount}
+                {" | "}
+                <strong>Inválidos:</strong> {search.invalidCount}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </section>
   );
 }
