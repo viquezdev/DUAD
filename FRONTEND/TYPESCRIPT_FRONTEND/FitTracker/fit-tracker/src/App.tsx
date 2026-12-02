@@ -29,6 +29,7 @@ import { RoutineForm } from "./components/RoutineForm/RoutineForm";
 import type { User } from "./types/user";
 import { ExerciseCatalog } from "./components/ExerciseCatalog/ExerciseCatalog";
 import ExerciseSearch from "./components/ExerciseSearch/ExerciseSearch";
+import { ExerciseReport } from "./components/ExerciseReport/ExerciseReport";
 import "./App.css";
 
 function App() {
@@ -42,13 +43,17 @@ function App() {
     NewExercise,
     "name" | "category"
   > | null>(null);
+  const [apiExerciseIds, setApiExerciseIds] = useState<Exercise["id"][]>([]);
   const handleSelectApiExercise = (
     exercise: Pick<NewExercise, "name" | "category">,
   ) => {
     setSelectedApiExercise(exercise);
   };
   const handleApiExerciseSubmit = (data: NewExercise) => {
-    handleExerciseSubmit(data);
+    const exerciseId = handleExerciseSubmit(data);
+
+    setApiExerciseIds((currentIds) => [...currentIds, exerciseId]);
+
     setSelectedApiExercise(null);
   };
   const handleUserSubmit = (data: UserFormData) => {
@@ -81,7 +86,7 @@ function App() {
       },
     ]);
   };
-  const handleExerciseSubmit = (data: NewExercise) => {
+  const handleExerciseSubmit = (data: NewExercise): Exercise["id"] => {
     const nextId =
       exercises.length === 0
         ? 1
@@ -93,6 +98,8 @@ function App() {
     };
 
     setExercises((currentExercises) => [...currentExercises, newExercise]);
+
+    return nextId;
   };
   const handleRoutineCreate = (newRoutine: WeeklyRoutine) => {
     if (selectedUserId === null) {
@@ -272,7 +279,20 @@ function App() {
             <h2>Registrar ejercicio</h2>
             <ExerciseForm onSubmit={handleExerciseSubmit} />
           </section>
+          <section className="card">
+            <ExerciseSearch onSelectExercise={handleSelectApiExercise} />
+            {selectedApiExercise && (
+              <section className="card">
+                <h2>Completar ejercicio de API Ninjas</h2>
 
+                <ExerciseForm
+                  initialValues={selectedApiExercise}
+                  lockCategory
+                  onSubmit={handleApiExerciseSubmit}
+                />
+              </section>
+            )}
+          </section>
           <section className="card">
             <h2>Ejercicios registrados</h2>
 
@@ -330,6 +350,12 @@ function App() {
                 total)
               </p>
             ))}
+          </section>
+          <section className="card">
+            <ExerciseReport
+              exercises={exercises}
+              apiExerciseIds={apiExerciseIds}
+            />
           </section>
         </section>
 
@@ -412,18 +438,6 @@ function App() {
               weeklyLoad={weeklyLoad}
               restRecommendation={restRecommendation}
             />
-          )}
-          <ExerciseSearch onSelectExercise={handleSelectApiExercise} />
-          {selectedApiExercise && (
-            <section className="card">
-              <h2>Completar ejercicio de API Ninjas</h2>
-
-              <ExerciseForm
-                initialValues={selectedApiExercise}
-                lockCategory
-                onSubmit={handleApiExerciseSubmit}
-              />
-            </section>
           )}
         </section>
       </main>

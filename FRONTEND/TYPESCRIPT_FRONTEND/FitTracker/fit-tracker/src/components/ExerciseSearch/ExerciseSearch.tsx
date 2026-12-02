@@ -135,14 +135,51 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
           </article>
         ))}
       </div>
-      {invalidExercises.length > 0 && (
-        <div>
-          <h3>Ejercicios con datos incompletos</h3>
 
-          {invalidExercises.map((exercise, index) => (
-            <pre key={index}>{JSON.stringify(exercise, null, 2)}</pre>
-          ))}
-        </div>
+      {invalidExercises.length > 0 && (
+        <section className="invalid-exercises">
+          <div className="invalid-exercises-heading">
+            <div>
+              <h3>Ejercicios con datos incompletos</h3>
+              <p>
+                Estos ejercicios no cumplen los requisitos para ser registrados.
+              </p>
+            </div>
+
+            <span className="invalid-exercises-count">
+              {invalidExercises.length}
+            </span>
+          </div>
+
+          <div className="invalid-exercises-list">
+            {invalidExercises.map((exercise, index) => (
+              <article className="invalid-exercise-card" key={index}>
+                <div className="invalid-exercise-title">
+                  <span className="invalid-exercise-icon">!</span>
+                  <h4>Ejercicio #{index + 1}</h4>
+                </div>
+
+                <p>
+                  <strong>Nombre:</strong>{" "}
+                  {typeof exercise === "object" &&
+                  exercise !== null &&
+                  "name" in exercise &&
+                  typeof exercise.name === "string"
+                    ? exercise.name
+                    : "Nombre no disponible"}
+                </p>
+
+                <p className="invalid-exercise-message">
+                  <strong>Estado:</strong> ejercicios con datos incompletos.
+                </p>
+
+                <span className="invalid-exercise-label">
+                  No se puede registrar
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
     </section>
   );
