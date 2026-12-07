@@ -8,6 +8,18 @@ import { calculateCalories } from "../../utils/fitness";
 
 import "./RoutineForm.css";
 
+function isDayOfWeek(value: string): value is DayOfWeek {
+  return (
+    value === "Lunes" ||
+    value === "Martes" ||
+    value === "Miércoles" ||
+    value === "Jueves" ||
+    value === "Viernes" ||
+    value === "Sábado" ||
+    value === "Domingo"
+  );
+}
+
 interface RoutineFormProps {
   exercises: Exercise[];
   onCreateRoutine: (routine: WeeklyRoutine) => void;
@@ -124,7 +136,12 @@ export const RoutineForm = ({
         <select
           id="day"
           value={day}
-          onChange={(e) => setDay(e.target.value as DayOfWeek)}
+          onChange={(e) => {
+            const newDayOfWeek = e.target.value;
+            if (isDayOfWeek(newDayOfWeek)) {
+              setDay(newDayOfWeek);
+            }
+          }}
         >
           <option value="">Seleccione un día</option>
           <option value="Lunes">Lunes</option>

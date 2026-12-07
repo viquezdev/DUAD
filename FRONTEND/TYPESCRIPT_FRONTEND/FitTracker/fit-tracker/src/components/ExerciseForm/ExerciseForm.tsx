@@ -5,6 +5,16 @@ import type { HeartRateZone } from "../../types/heartRateZone";
 import type { NewExercise } from "../../types/exercise";
 import "./ExerciseForm.css";
 
+function isCategory(value: string): value is Category {
+  return value === "cardio" || value === "strength" || value === "flexibility";
+}
+
+function isHeartRateZone(value: number): value is HeartRateZone {
+  return (
+    value === 1 || value === 2 || value === 3 || value === 4 || value === 5
+  );
+}
+
 export const ExerciseForm = ({
   onSubmit,
   initialValues,
@@ -84,7 +94,13 @@ export const ExerciseForm = ({
           id="category"
           value={category}
           disabled={lockCategory}
-          onChange={(e) => setCategory(e.target.value as Category)}
+          onChange={(e) => {
+            const newCategory = e.target.value;
+
+            if (isCategory(newCategory)) {
+              setCategory(newCategory);
+            }
+          }}
         >
           <option value="cardio">Cardio</option>
           <option value="strength">Fuerza</option>
@@ -109,9 +125,13 @@ export const ExerciseForm = ({
           type="number"
           id="caloriesPerMinute"
           value={caloriesPerMinute}
-          onChange={(e) =>
-            setCaloriesPerMinute(Number(e.target.value) as CaloriesPerMinute)
-          }
+          onChange={(e) => {
+            const value = Number(e.target.value);
+
+            if (Number.isFinite(value) && value >= 0) {
+              setCaloriesPerMinute(value);
+            }
+          }}
         />
         {category === "cardio" && (
           <>
@@ -129,9 +149,12 @@ export const ExerciseForm = ({
             <select
               id="heartRateZone"
               value={heartRateZone}
-              onChange={(e) =>
-                setHeartRateZone(Number(e.target.value) as HeartRateZone)
-              }
+              onChange={(e) => {
+                const newHeartRateZone = Number(e.target.value);
+                if (isHeartRateZone(newHeartRateZone)) {
+                  setHeartRateZone(newHeartRateZone);
+                }
+              }}
             >
               <option value={1}>Zona 1</option>
               <option value={2}>Zona 2</option>

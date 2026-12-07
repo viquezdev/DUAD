@@ -30,7 +30,12 @@ import type { User } from "./types/user";
 import { ExerciseCatalog } from "./components/ExerciseCatalog/ExerciseCatalog";
 import ExerciseSearch from "./components/ExerciseSearch/ExerciseSearch";
 import { ExerciseReport } from "./components/ExerciseReport/ExerciseReport";
+import type { ProfileType } from "./types/profileType";
 import "./App.css";
+
+function isProfileType(value: string): value is ProfileType {
+  return value === "user" || value === "instructor";
+}
 
 function App() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -246,9 +251,11 @@ function App() {
             <select
               id="profileType"
               value={profileType}
-              onChange={(e) =>
-                setProfileType(e.target.value as "user" | "instructor")
-              }
+              onChange={(e) => {
+                const newProfileType = e.target.value;
+                if (isProfileType(newProfileType))
+                  setProfileType(newProfileType);
+              }}
             >
               <option value="user">Usuario</option>
               <option value="instructor">Instructor</option>

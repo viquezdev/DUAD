@@ -2,8 +2,18 @@ import { useState } from "react";
 import type { ExperienceLevel } from "../../types/experienceLevel";
 import type { User } from "../../types/user";
 import type { MembershipPlan } from "../../types/membership";
-
 import "./UserForm.css";
+
+function isExperienceLevel(value: string): value is ExperienceLevel {
+  return (
+    value === "begginer" || value === "intermediate" || value === "advanced"
+  );
+}
+
+function isMembershipPlan(value: string): value is MembershipPlan {
+  return value === "Basic" || value === "Premium" || value === "VIP";
+}
+
 export function UserForm({ onSubmit }: UserFormProps) {
   const [name, setName] = useState<string>("");
   const [age, setAge] = useState<number>(0);
@@ -65,9 +75,12 @@ export function UserForm({ onSubmit }: UserFormProps) {
         <select
           id="experienceLevel"
           value={experienceLevel}
-          onChange={(e) =>
-            setExperienceLevel(e.target.value as ExperienceLevel)
-          }
+          onChange={(e) => {
+            const newExperienceLevel = e.target.value;
+            if (isExperienceLevel(newExperienceLevel)) {
+              setExperienceLevel(newExperienceLevel);
+            }
+          }}
         >
           <option value="beginner">Inicial</option>
           <option value="intermediate">Intermedio</option>
@@ -77,7 +90,12 @@ export function UserForm({ onSubmit }: UserFormProps) {
         <select
           id="membershipPlan"
           value={membershipPlan}
-          onChange={(e) => setMembershipPlan(e.target.value as MembershipPlan)}
+          onChange={(e) => {
+            const newMembershipPlan = e.target.value;
+            if (isMembershipPlan(newMembershipPlan)) {
+              setMembershipPlan(newMembershipPlan);
+            }
+          }}
         >
           <option value="Basic">Basic</option>
           <option value="Premium">Premium</option>
