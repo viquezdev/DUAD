@@ -1,8 +1,7 @@
 import type { ApiExercise } from "../types/apiExercise";
-import type { Exercise } from "../types/exercise";
-import type { NewExercise } from "../types/exercise";
+import type { Exercise, NewExercise } from "../types/exercise";
 
-function getExerciseCategory(
+export function getExerciseCategory(
   type: ApiExercise["type"],
 ): Exercise["category"] | null {
   switch (type) {
@@ -21,10 +20,8 @@ function getExerciseCategory(
   }
 }
 
-function isValidExerciseCategory(
-  category: Exercise["category"] | null,
-): category is Exercise["category"] {
-  return category !== null;
+export function isCompatibleApiExercise(exercise: ApiExercise): boolean {
+  return getExerciseCategory(exercise.type) !== null;
 }
 
 export function transformApiExercise(
@@ -32,27 +29,12 @@ export function transformApiExercise(
 ): Pick<NewExercise, "name" | "category"> | null {
   const category = getExerciseCategory(exercise.type);
 
-  if (!isValidExerciseCategory(category)) {
+  if (category === null) {
     return null;
   }
 
-  switch (category) {
-    case "cardio":
-      return {
-        name: exercise.name,
-        category: "cardio",
-      };
-
-    case "strength":
-      return {
-        name: exercise.name,
-        category: "strength",
-      };
-
-    case "flexibility":
-      return {
-        name: exercise.name,
-        category: "flexibility",
-      };
-  }
+  return {
+    name: exercise.name,
+    category: category,
+  };
 }

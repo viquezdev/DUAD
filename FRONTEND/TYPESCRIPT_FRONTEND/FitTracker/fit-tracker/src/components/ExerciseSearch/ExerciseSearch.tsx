@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { searchExercises } from "../../services/exerciseApi";
-import { isValidApiExercise } from "../../utils/validateApiExercise";
+import {
+  isValidApiExercise,
+  getApiExerciseErrors,
+} from "../../utils/validateApiExercise";
 import type { ApiExercise } from "../../types/apiExercise";
 import type { NewExercise } from "../../types/exercise";
-import { transformApiExercise } from "../../utils/transformApiExercise";
+import {
+  transformApiExercise,
+  isCompatibleApiExercise,
+} from "../../utils/transformApiExercise";
 import type { SearchHistory } from "../../types/searchHistory";
 import "./ExerciseSearch.css";
 
@@ -16,6 +22,11 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
   const [filterName, setFilterName] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterDifficulty, setFilterDifficulty] = useState("");
+  const compatibleExercises = validExercises.filter(isCompatibleApiExercise);
+
+  const incompatibleExercises = validExercises.filter(
+    (exercise) => !isCompatibleApiExercise(exercise),
+  );
   const filteredExercises = validExercises.filter((exercise) => {
     const matchesName = exercise.name
       .toLowerCase()
@@ -64,6 +75,16 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
     } finally {
       setLoading(false);
     }
+  };
+  const handleDiscardInvalidExercise = (index: number) => {
+    setInvalidExercises((currentExercises) =>
+      currentExercises.filter((_, exerciseIndex) => exerciseIndex !== index),
+    );
+  };
+  const handleDiscardIncompatibleExercise = (selectedExercise: ApiExercise) => {
+    setValidExercises((currentExercises) =>
+      currentExercises.filter((exercise) => exercise !== selectedExercise),
+    );
   };
   return (
     <section>
@@ -198,6 +219,50 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
           </article>
         ))}
       </div>
+      {incompatibleExercises.length > 0 && (
+        <section className="incompatible-exercises">
+          <h3>Ejercicios no compatibles ({incompatibleExercises.length})</h3>
+
+          <p>
+            Estos ejercicios tienen datos válidos, pero su tipo todavía no es
+            compatible con FitTracker.
+          </p>
+
+          {incompatibleExercises.map((exercise, index) => (
+            <article
+              className="incompatible-exercise-card"
+              key={`${exercise.name}-${index}`}
+            >
+              <h4>{exercise.name}</h4>
+
+              <p>
+                <strong>Tipo:</strong> {exercise.type}
+              </p>
+
+              <p>
+                <strong>Grupo muscular:</strong> {exercise.muscle}
+              </p>
+
+              <p>
+                <strong>Dificultad:</strong> {exercise.difficulty}
+              </p>
+
+              <p>
+                <strong>Motivo:</strong> El tipo de ejercicio "{exercise.type}"
+                no tiene una categoría equivalente en FitTracker.
+              </p>
+
+              <span>No registrable</span>
+              <button
+                type="button"
+                onClick={() => handleDiscardIncompatibleExercise(exercise)}
+              >
+                Descartar ejercicio
+              </button>
+            </article>
+          ))}
+        </section>
+      )}
 
       {invalidExercises.length > 0 && (
         <section className="invalid-exercises">
@@ -236,9 +301,25 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
                   <strong>Estado:</strong> ejercicios con datos incompletos.
                 </p>
 
+                <p>
+                  <strong>Campos que necesitan corrección:</strong>
+                </p>
+
+                <ul className="invalid-exercise-errors">
+                  {getApiExerciseErrors(exercise).map((error, index) => (
+                    <li key={index}>{error}</li>
+                  ))}
+                </ul>
+
                 <span className="invalid-exercise-label">
                   No se puede registrar
                 </span>
+                <button
+                  type="button"
+                  onClick={() => handleDiscardInvalidExercise(index)}
+                >
+                  Descartar ejercicio
+                </button>
               </article>
             ))}
           </div>

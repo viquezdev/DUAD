@@ -12,17 +12,47 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(isNonEmptyString);
 }
 
-export function isValidApiExercise(value: unknown): value is ApiExercise {
+export function getApiExerciseErrors(value: unknown): string[] {
+  const errors: string[] = [];
+
   if (!isObject(value)) {
-    return false;
+    return ["El ejercicio no tiene una estructura válida."];
   }
 
-  return (
-    isNonEmptyString(value.name) &&
-    isNonEmptyString(value.type) &&
-    isNonEmptyString(value.muscle) &&
-    isNonEmptyString(value.difficulty) &&
-    isNonEmptyString(value.instructions) &&
-    isStringArray(value.equipments)
-  );
+  if (!isNonEmptyString(value.name)) {
+    errors.push("El nombre está vacío o no es válido.");
+  }
+
+  if (!isNonEmptyString(value.type)) {
+    errors.push("El tipo está vacío o no es válido.");
+  }
+
+  if (!isNonEmptyString(value.muscle)) {
+    errors.push("El grupo muscular está vacío o no es válido.");
+  }
+
+  if (!isNonEmptyString(value.difficulty)) {
+    errors.push("La dificultad está vacía o no es válida.");
+  }
+
+  if (!isNonEmptyString(value.instructions)) {
+    errors.push("Las instrucciones están vacías o no son válidas.");
+  }
+
+  if (!isStringArray(value.equipments)) {
+    errors.push("El equipamiento no tiene un formato válido.");
+  }
+
+  if (
+    value.safety_info !== undefined &&
+    typeof value.safety_info !== "string"
+  ) {
+    errors.push("La información de seguridad no tiene un formato válido.");
+  }
+
+  return errors;
+}
+
+export function isValidApiExercise(value: unknown): value is ApiExercise {
+  return getApiExerciseErrors(value).length === 0;
 }
