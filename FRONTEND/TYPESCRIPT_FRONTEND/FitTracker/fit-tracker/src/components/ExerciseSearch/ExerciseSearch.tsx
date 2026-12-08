@@ -3,17 +3,22 @@ import { searchExercises } from "../../services/exerciseApi";
 import {
   isValidApiExercise,
   getApiExerciseErrors,
+  getPartialApiExercise,
 } from "../../utils/validateApiExercise";
 import type { ApiExercise } from "../../types/apiExercise";
 import type { NewExercise } from "../../types/exercise";
 import {
   transformApiExercise,
   isCompatibleApiExercise,
+  getExerciseCategory,
 } from "../../utils/transformApiExercise";
 import type { SearchHistory } from "../../types/searchHistory";
 import "./ExerciseSearch.css";
 
-function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
+function ExerciseSearch({
+  onSelectExercise,
+  onSelectInvalidExercise,
+}: ExerciseSearchProps) {
   const [muscle, setMuscle] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,11 +28,10 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
   const [filterType, setFilterType] = useState("");
   const [filterDifficulty, setFilterDifficulty] = useState("");
   const compatibleExercises = validExercises.filter(isCompatibleApiExercise);
-
   const incompatibleExercises = validExercises.filter(
     (exercise) => !isCompatibleApiExercise(exercise),
   );
-  const filteredExercises = validExercises.filter((exercise) => {
+  const filteredExercises = compatibleExercises.filter((exercise) => {
     const matchesName = exercise.name
       .toLowerCase()
       .includes(filterName.toLowerCase());
@@ -85,6 +89,25 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
     setValidExercises((currentExercises) =>
       currentExercises.filter((exercise) => exercise !== selectedExercise),
     );
+  };
+  const handleSelectInvalidExercise = (exercise: unknown) => {
+    const partialExercise = getPartialApiExercise(exercise);
+
+    const initialValues: Partial<Pick<NewExercise, "name" | "category">> = {};
+
+    if (partialExercise.name !== undefined) {
+      initialValues.name = partialExercise.name;
+    }
+
+    if (partialExercise.type !== undefined) {
+      const category = getExerciseCategory(partialExercise.type);
+
+      if (category !== null) {
+        initialValues.category = category;
+      }
+    }
+
+    onSelectInvalidExercise(initialValues);
   };
   return (
     <section>
@@ -252,13 +275,16 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
                 no tiene una categoría equivalente en FitTracker.
               </p>
 
-              <span>No registrable</span>
-              <button
-                type="button"
-                onClick={() => handleDiscardIncompatibleExercise(exercise)}
-              >
-                Descartar ejercicio
-              </button>
+              <div className="incompatible-exercise-actions">
+                <span>No registrable</span>
+
+                <button
+                  type="button"
+                  onClick={() => handleDiscardIncompatibleExercise(exercise)}
+                >
+                  Descartar ejercicio
+                </button>
+              </div>
             </article>
           ))}
         </section>
@@ -316,6 +342,12 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
                 </span>
                 <button
                   type="button"
+                  onClick={() => handleSelectInvalidExercise(exercise)}
+                >
+                  Completar datos
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleDiscardInvalidExercise(index)}
                 >
                   Descartar ejercicio
@@ -353,6 +385,9 @@ function ExerciseSearch({ onSelectExercise }: ExerciseSearchProps) {
 
 interface ExerciseSearchProps {
   onSelectExercise: (exercise: Pick<NewExercise, "name" | "category">) => void;
-}
 
+  onSelectInvalidExercise: (
+    exercise: Partial<Pick<NewExercise, "name" | "category">>,
+  ) => void;
+}
 export default ExerciseSearch;

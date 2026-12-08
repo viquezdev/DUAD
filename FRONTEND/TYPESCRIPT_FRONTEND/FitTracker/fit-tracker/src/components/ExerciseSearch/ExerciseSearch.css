@@ -302,3 +302,133 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Contenedor de ejercicios incompatibles */
+
+.incompatible-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+  background-color: #fffbeb;
+  border: 0.0625rem solid #fcd34d;
+  border-radius: 0.75rem;
+}
+
+.incompatible-exercises > h3 {
+  margin: 0;
+  color: #92400e;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.incompatible-exercises > p {
+  margin: 0;
+  color: #92400e;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.incompatible-exercise-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: #ffffff;
+  border: 0.0625rem solid #fde68a;
+  border-left: 0.25rem solid #d97706;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.incompatible-exercise-card:hover {
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1);
+}
+
+.incompatible-exercise-card h4 {
+  margin: 0;
+  color: #92400e;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.incompatible-exercise-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.incompatible-exercise-card strong {
+  color: #334155;
+}
+
+.incompatible-exercise-card p:last-of-type {
+  padding: 0.75rem;
+  background-color: #fffbeb;
+  color: #92400e;
+  border-radius: 0.375rem;
+}
+
+.incompatible-exercise-card p:last-of-type strong {
+  color: #92400e;
+}
+
+.incompatible-exercise-card span {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.35rem 0.75rem;
+  background-color: #fef3c7;
+  color: #92400e;
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.incompatible-exercise-card button {
+  align-self: flex-end;
+  width: auto;
+  padding: 0.65rem 1rem;
+  background-color: #b45309;
+  color: #ffffff;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.incompatible-exercise-card button:hover {
+  background-color: #92400e;
+}
+
+.incompatible-exercise-card button:focus-visible {
+  outline: 0.1875rem solid #d97706;
+  outline-offset: 0.1875rem;
+}
+
+.incompatible-exercise-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .incompatible-exercises {
+    padding: 1rem;
+  }
+
+  .incompatible-exercise-card {
+    padding: 1rem;
+  }
+
+  .incompatible-exercise-card button {
+    width: 100%;
+  }
+}

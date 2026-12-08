@@ -49,10 +49,24 @@ function App() {
     "name" | "category"
   > | null>(null);
   const [apiExerciseIds, setApiExerciseIds] = useState<Exercise["id"][]>([]);
+  const [selectedInvalidExercise, setSelectedInvalidExercise] =
+    useState<Partial<Pick<NewExercise, "name" | "category">> | null>(null);
+  const [exerciseFormKey, setExerciseFormKey] = useState<number>(0);
   const handleSelectApiExercise = (
     exercise: Pick<NewExercise, "name" | "category">,
   ) => {
     setSelectedApiExercise(exercise);
+    setSelectedInvalidExercise(null);
+
+    setExerciseFormKey((currentKey) => currentKey + 1);
+  };
+  const handleSelectInvalidExercise = (
+    exercise: Partial<Pick<NewExercise, "name" | "category">>,
+  ) => {
+    setSelectedInvalidExercise(exercise);
+    setSelectedApiExercise(null);
+
+    setExerciseFormKey((currentKey) => currentKey + 1);
   };
   const handleApiExerciseSubmit = (data: NewExercise) => {
     const exerciseId = handleExerciseSubmit(data);
@@ -60,6 +74,10 @@ function App() {
     setApiExerciseIds((currentIds) => [...currentIds, exerciseId]);
 
     setSelectedApiExercise(null);
+  };
+  const handleInvalidExerciseSubmit = (data: NewExercise) => {
+    handleExerciseSubmit(data);
+    setSelectedInvalidExercise(null);
   };
   const handleUserSubmit = (data: UserFormData) => {
     const newUserId = users.length + 1;
@@ -228,6 +246,7 @@ function App() {
   const restRecommendation = weeklyLoad
     ? getRestRecommendation(weeklyLoad)
     : null;
+
   return (
     <>
       <header className="app-header">
@@ -287,16 +306,43 @@ function App() {
             <ExerciseForm onSubmit={handleExerciseSubmit} />
           </section>
           <section className="card">
-            <ExerciseSearch onSelectExercise={handleSelectApiExercise} />
+            <ExerciseSearch
+              onSelectExercise={handleSelectApiExercise}
+              onSelectInvalidExercise={handleSelectInvalidExercise}
+            />
             {selectedApiExercise && (
               <section className="card">
                 <h2>Completar ejercicio de API Ninjas</h2>
 
                 <ExerciseForm
+                  key={exerciseFormKey}
                   initialValues={selectedApiExercise}
                   lockCategory
                   onSubmit={handleApiExerciseSubmit}
                 />
+              </section>
+            )}
+            {selectedInvalidExercise !== null && (
+              <section className="card">
+                <h2>Completar ejercicio incompleto</h2>
+
+                <p>
+                  Completa los datos necesarios para registrar este ejercicio en
+                  el catálogo local.
+                </p>
+
+                <ExerciseForm
+                  key={exerciseFormKey}
+                  initialValues={selectedInvalidExercise}
+                  onSubmit={handleInvalidExerciseSubmit}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedInvalidExercise(null)}
+                >
+                  Cancelar
+                </button>
               </section>
             )}
           </section>

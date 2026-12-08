@@ -56,3 +56,23 @@ export function getApiExerciseErrors(value: unknown): string[] {
 export function isValidApiExercise(value: unknown): value is ApiExercise {
   return getApiExerciseErrors(value).length === 0;
 }
+
+export function getPartialApiExercise(
+  value: unknown,
+): Partial<Pick<ApiExercise, "name" | "type">> {
+  const exercise: Partial<Pick<ApiExercise, "name" | "type">> = {};
+
+  if (!isObject(value)) {
+    return exercise;
+  }
+
+  if (isNonEmptyString(value.name)) {
+    exercise.name = value.name;
+  }
+
+  if (isNonEmptyString(value.type)) {
+    exercise.type = value.type;
+  }
+
+  return exercise;
+}

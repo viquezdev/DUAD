@@ -218,7 +218,7 @@ export const ExerciseForm = ({
 
 interface ExerciseFormProps {
   onSubmit: (data: NewExercise) => void;
-  initialValues?: Pick<NewExercise, "name" | "category">;
+  initialValues?: Partial<Pick<NewExercise, "name" | "category">>;
   lockCategory?: boolean;
 }
 
