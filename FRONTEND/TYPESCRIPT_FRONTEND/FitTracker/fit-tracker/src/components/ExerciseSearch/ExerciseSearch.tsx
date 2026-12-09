@@ -13,6 +13,7 @@ import {
   getExerciseCategory,
 } from "../../utils/transformApiExercise";
 import type { SearchHistory } from "../../types/searchHistory";
+import type { ExerciseSearchFilters } from "../../types/exerciseSearchFilters";
 import "./ExerciseSearch.css";
 
 function ExerciseSearch({
@@ -31,18 +32,6 @@ function ExerciseSearch({
   const incompatibleExercises = validExercises.filter(
     (exercise) => !isCompatibleApiExercise(exercise),
   );
-  const filteredExercises = compatibleExercises.filter((exercise) => {
-    const matchesName = exercise.name
-      .toLowerCase()
-      .includes(filterName.toLowerCase());
-
-    const matchesType = filterType === "" || exercise.type === filterType;
-
-    const matchesDifficulty =
-      filterDifficulty === "" || exercise.difficulty === filterDifficulty;
-
-    return matchesName && matchesType && matchesDifficulty;
-  });
   const [searchHistory, setSearchHistory] = useState<SearchHistory[]>([]);
   const handleSearch = async () => {
     if (!muscle) {
@@ -55,21 +44,33 @@ function ExerciseSearch({
       setError(null);
       setValidExercises([]);
       setInvalidExercises([]);
+      const filters: ExerciseSearchFilters = {
+        muscle: muscle,
+        name: filterName,
+        type: filterType,
+        difficulty: filterDifficulty,
+      };
 
-      const results = await searchExercises(muscle);
+      const results = await searchExercises(filters);
       const valid = results.filter(isValidApiExercise);
       const invalid = results.filter(
         (exercise) => !isValidApiExercise(exercise),
       );
       setValidExercises(valid);
       setInvalidExercises(invalid);
+      const compatible = valid.filter(isCompatibleApiExercise);
+      const incompatible = valid.filter(
+        (exercise) => !isCompatibleApiExercise(exercise),
+      );
       setSearchHistory((currentHistory) => [
         ...currentHistory,
         {
-          muscle,
+          filters,
           date: new Date().toISOString(),
           validCount: valid.length,
           invalidCount: invalid.length,
+          compatibleCount: compatible.length,
+          incompatibleCount: incompatible.length,
         },
       ]);
     } catch (error) {
@@ -196,9 +197,9 @@ function ExerciseSearch({
           </p>
         )}
       </section>
-      <p>Resultados encontrados: {filteredExercises.length}</p>
+      <p>Resultados encontrados: {compatibleExercises.length}</p>
       <div className="api-exercise-list">
-        {filteredExercises.map((exercise, index) => (
+        {compatibleExercises.map((exercise, index) => (
           <article
             className="api-exercise-card"
             key={`${exercise.name}-${index}`}
@@ -358,25 +359,83 @@ function ExerciseSearch({
         </section>
       )}
       <section className="search-history">
-        <h3>Historial de búsquedas</h3>
+        <div className="search-history-heading">
+          <h3>Historial de búsquedas</h3>
+
+          <span>{searchHistory.length} búsquedas</span>
+        </div>
 
         {searchHistory.length === 0 ? (
-          <p>Aún no has realizado búsquedas.</p>
+          <p className="search-history-empty">
+            Aún no has realizado búsquedas.
+          </p>
         ) : (
-          <ul>
+          <div className="search-history-list">
             {searchHistory.map((search, index) => (
-              <li key={`${search.date}-${index}`}>
-                <strong>Grupo muscular:</strong> {search.muscle}
-                {" | "}
-                <strong>Fecha:</strong>{" "}
-                {new Date(search.date).toLocaleString("es-CR")}
-                {" | "}
-                <strong>Válidos:</strong> {search.validCount}
-                {" | "}
-                <strong>Inválidos:</strong> {search.invalidCount}
-              </li>
+              <article
+                className="search-history-card"
+                key={`${search.date}-${index}`}
+              >
+                <div className="search-history-card-heading">
+                  <h4>Búsqueda #{index + 1}</h4>
+
+                  <time dateTime={search.date}>
+                    {new Date(search.date).toLocaleString("es-CR")}
+                  </time>
+                </div>
+
+                <div className="search-history-filters">
+                  <div>
+                    <span>Grupo muscular</span>
+                    <strong>{search.filters.muscle}</strong>
+                  </div>
+
+                  <div>
+                    <span>Nombre</span>
+                    <strong>{search.filters.name?.trim() || "Todos"}</strong>
+                  </div>
+
+                  <div>
+                    <span>Tipo</span>
+                    <strong>{search.filters.type || "Todos"}</strong>
+                  </div>
+
+                  <div>
+                    <span>Dificultad</span>
+                    <strong>{search.filters.difficulty || "Todas"}</strong>
+                  </div>
+                </div>
+
+                <div className="search-history-stats">
+                  <div className="history-stat history-valid">
+                    <strong>{search.validCount}</strong>
+                    <span>Válidos</span>
+                  </div>
+
+                  <div className="history-stat history-compatible">
+                    <strong>{search.compatibleCount}</strong>
+                    <span>Compatibles</span>
+                  </div>
+
+                  <div className="history-stat history-incompatible">
+                    <strong>{search.incompatibleCount}</strong>
+                    <span>Incompatibles</span>
+                  </div>
+
+                  <div className="history-stat history-invalid">
+                    <strong>{search.invalidCount}</strong>
+                    <span>Inválidos</span>
+                  </div>
+                </div>
+
+                <div className="search-history-total">
+                  <span>Total de ejercicios recibidos</span>
+
+                  <strong>{search.validCount + search.invalidCount}</strong>
+                </div>
+              </article>
             ))}
-          </ul>
+          </div>
         )}
       </section>
     </section>

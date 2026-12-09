@@ -1,6 +1,10 @@
+import type { ExerciseSearchFilters } from "./exerciseSearchFilters";
+
 export interface SearchHistory {
-  muscle: string;
+  filters: ExerciseSearchFilters;
   date: string;
   validCount: number;
   invalidCount: number;
+  compatibleCount: number;
+  incompatibleCount: number;
 }
