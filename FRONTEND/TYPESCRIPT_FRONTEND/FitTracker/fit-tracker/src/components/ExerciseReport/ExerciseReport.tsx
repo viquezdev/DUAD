@@ -1,8 +1,14 @@
 import type { Exercise } from "../../types/exercise";
+import {
+  getPartialApiExercise,
+  getApiExerciseErrors,
+} from "../../utils/validateApiExercise";
+import { calculatePace } from "../../utils/fitness";
 
 interface ExerciseReportProps {
   exercises: Exercise[];
   apiExerciseIds: Exercise["id"][];
+  invalidExercises: unknown[];
 }
 
 function groupExercisesByCategory(exercises: Exercise[]) {
@@ -32,6 +38,7 @@ function calculateReportTotals(exercises: Exercise[]) {
 export function ExerciseReport({
   exercises,
   apiExerciseIds,
+  invalidExercises,
 }: ExerciseReportProps) {
   const groupedExercises = groupExercisesByCategory(exercises);
 
@@ -58,12 +65,18 @@ export function ExerciseReport({
       <p>Ejercicios de API Ninjas: {apiExercises.length}</p>
 
       <h3>Cardio ({groupedExercises.cardio.length})</h3>
+
       <ul>
         {groupedExercises.cardio.map((exercise) => (
           <li key={exercise.id}>
             {exercise.name}, {exercise.duration} min
             {" | "}
             Distancia: {exercise.distance} km
+            {" | "}
+            Ritmo:{" "}
+            {exercise.distance > 0
+              ? `${calculatePace(exercise)} min/km`
+              : "No disponible"}
           </li>
         ))}
       </ul>
@@ -89,6 +102,35 @@ export function ExerciseReport({
           </li>
         ))}
       </ul>
+
+      <section className="report-invalid-exercises">
+        <h3>Ejercicios con datos inválidos ({invalidExercises.length})</h3>
+
+        {invalidExercises.length === 0 ? (
+          <p>No hay ejercicios inválidos disponibles.</p>
+        ) : (
+          <ul>
+            {invalidExercises.map((exercise, index) => {
+              const partialExercise = getPartialApiExercise(exercise);
+              const errors = getApiExerciseErrors(exercise);
+
+              return (
+                <li key={index}>
+                  <h4>{partialExercise.name || "Nombre no disponible"}</h4>
+
+                  <p>Tipo: {partialExercise.type || "No disponible"}</p>
+
+                  <ul>
+                    {errors.map((error, errorIndex) => (
+                      <li key={errorIndex}>{error}</li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </section>
   );
 }

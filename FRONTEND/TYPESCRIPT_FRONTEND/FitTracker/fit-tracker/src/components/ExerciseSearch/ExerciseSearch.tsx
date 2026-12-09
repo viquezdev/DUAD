@@ -16,15 +16,17 @@ import type { SearchHistory } from "../../types/searchHistory";
 import type { ExerciseSearchFilters } from "../../types/exerciseSearchFilters";
 import "./ExerciseSearch.css";
 
-function ExerciseSearch({
+export function ExerciseSearch({
   onSelectExercise,
   onSelectInvalidExercise,
+  invalidExercises,
+  onInvalidExercisesUpdate,
+  onDiscardInvalidExercise,
 }: ExerciseSearchProps) {
   const [muscle, setMuscle] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validExercises, setValidExercises] = useState<ApiExercise[]>([]);
-  const [invalidExercises, setInvalidExercises] = useState<unknown[]>([]);
   const [filterName, setFilterName] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterDifficulty, setFilterDifficulty] = useState("");
@@ -43,7 +45,7 @@ function ExerciseSearch({
       setLoading(true);
       setError(null);
       setValidExercises([]);
-      setInvalidExercises([]);
+      onInvalidExercisesUpdate([]);
       const filters: ExerciseSearchFilters = {
         muscle: muscle,
         name: filterName,
@@ -57,7 +59,7 @@ function ExerciseSearch({
         (exercise) => !isValidApiExercise(exercise),
       );
       setValidExercises(valid);
-      setInvalidExercises(invalid);
+      onInvalidExercisesUpdate(invalid);
       const compatible = valid.filter(isCompatibleApiExercise);
       const incompatible = valid.filter(
         (exercise) => !isCompatibleApiExercise(exercise),
@@ -81,11 +83,7 @@ function ExerciseSearch({
       setLoading(false);
     }
   };
-  const handleDiscardInvalidExercise = (index: number) => {
-    setInvalidExercises((currentExercises) =>
-      currentExercises.filter((_, exerciseIndex) => exerciseIndex !== index),
-    );
-  };
+
   const handleDiscardIncompatibleExercise = (selectedExercise: ApiExercise) => {
     setValidExercises((currentExercises) =>
       currentExercises.filter((exercise) => exercise !== selectedExercise),
@@ -349,7 +347,7 @@ function ExerciseSearch({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDiscardInvalidExercise(index)}
+                  onClick={() => onDiscardInvalidExercise(index)}
                 >
                   Descartar ejercicio
                 </button>
@@ -448,5 +446,11 @@ interface ExerciseSearchProps {
   onSelectInvalidExercise: (
     exercise: Partial<Pick<NewExercise, "name" | "category">>,
   ) => void;
+
+  invalidExercises: unknown[];
+
+  onInvalidExercisesUpdate: (exercises: unknown[]) => void;
+
+  onDiscardInvalidExercise: (index: number) => void;
 }
 export default ExerciseSearch;

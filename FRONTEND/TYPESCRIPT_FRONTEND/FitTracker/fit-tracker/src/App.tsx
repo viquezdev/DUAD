@@ -52,6 +52,15 @@ function App() {
   const [selectedInvalidExercise, setSelectedInvalidExercise] =
     useState<Partial<Pick<NewExercise, "name" | "category">> | null>(null);
   const [exerciseFormKey, setExerciseFormKey] = useState<number>(0);
+  const [invalidExercises, setInvalidExercises] = useState<unknown[]>([]);
+  const handleInvalidExercisesUpdate = (exercises: unknown[]) => {
+    setInvalidExercises(exercises);
+  };
+  const handleDiscardInvalidExercise = (index: number) => {
+    setInvalidExercises((currentExercises) =>
+      currentExercises.filter((_, exerciseIndex) => exerciseIndex !== index),
+    );
+  };
   const handleSelectApiExercise = (
     exercise: Pick<NewExercise, "name" | "category">,
   ) => {
@@ -309,6 +318,9 @@ function App() {
             <ExerciseSearch
               onSelectExercise={handleSelectApiExercise}
               onSelectInvalidExercise={handleSelectInvalidExercise}
+              invalidExercises={invalidExercises}
+              onInvalidExercisesUpdate={handleInvalidExercisesUpdate}
+              onDiscardInvalidExercise={handleDiscardInvalidExercise}
             />
             {selectedApiExercise && (
               <section className="card">
@@ -408,6 +420,7 @@ function App() {
             <ExerciseReport
               exercises={exercises}
               apiExerciseIds={apiExerciseIds}
+              invalidExercises={invalidExercises}
             />
           </section>
         </section>

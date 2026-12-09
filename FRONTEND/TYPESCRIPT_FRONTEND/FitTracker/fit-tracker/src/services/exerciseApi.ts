@@ -20,6 +20,9 @@ export async function searchExercises(
   if (filters.difficulty) {
     params.set("difficulty", filters.difficulty);
   }
+  if (!API_KEY) {
+    throw new Error("No se configuró la clave de API Ninjas.");
+  }
   const url = `https://api.api-ninjas.com/v1/exercises?${params.toString()}`;
   const response = await fetch(url, {
     method: "GET",
