@@ -1,0 +1,18 @@
+export const MUSCLE_OPTIONS = [
+  { value: "abdominals", label: "Abdominales" },
+  { value: "abductors", label: "Abductores" },
+  { value: "adductors", label: "Aductores" },
+  { value: "biceps", label: "Bíceps" },
+  { value: "calves", label: "Pantorrillas" },
+  { value: "chest", label: "Pecho" },
+  { value: "forearms", label: "Antebrazos" },
+  { value: "glutes", label: "Glúteos" },
+  { value: "hamstrings", label: "Isquiotibiales" },
+  { value: "lats", label: "Dorsales" },
+  { value: "lower_back", label: "Espalda baja" },
+  { value: "middle_back", label: "Espalda media" },
+  { value: "neck", label: "Cuello" },
+  { value: "quadriceps", label: "Cuádriceps" },
+  { value: "traps", label: "Trapecios" },
+  { value: "triceps", label: "Tríceps" },
+];
