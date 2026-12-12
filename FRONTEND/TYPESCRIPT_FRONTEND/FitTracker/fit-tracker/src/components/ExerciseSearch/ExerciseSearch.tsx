@@ -14,6 +14,7 @@ import {
 } from "../../utils/transformApiExercise";
 import type { SearchHistory } from "../../types/searchHistory";
 import type { ExerciseSearchFilters } from "../../types/exerciseSearchFilters";
+import { MUSCLE_OPTIONS } from "../../constants/muscleOptions";
 import "./ExerciseSearch.css";
 
 export function ExerciseSearch({
@@ -123,22 +124,16 @@ export function ExerciseSearch({
             <label htmlFor="muscle">Grupo muscular</label>
 
             <select
-              id="muscle"
               value={muscle}
-              onChange={(event) => {
-                setMuscle(event.target.value);
-                setError(null);
-              }}
+              onChange={(event) => setMuscle(event.target.value)}
             >
-              <option value="">Seleccione un grupo muscular</option>
-              <option value="biceps">Bíceps</option>
-              <option value="chest">Pecho</option>
-              <option value="triceps">Tríceps</option>
-              <option value="quadriceps">Cuádriceps</option>
-              <option value="hamstrings">Isquiotibiales</option>
-              <option value="abdominals">Abdominales</option>
-              <option value="glutes">Glúteos</option>
-              <option value="calves">Pantorrillas</option>
+              <option value="">Seleccione un músculo</option>
+
+              {MUSCLE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
           <div className="api-search-field">
