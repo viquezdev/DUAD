@@ -1,11 +1,31 @@
 import type { Identifiable } from "../types/identifiable";
 import type { EntityChanges } from "../types/entityChanges";
+import type { Listener } from "../types/listener";
 
 export class GenericStore<T extends Identifiable> {
   private items: T[];
+  private listeners = new Set<Listener>();
+  private version: number = 0;
   constructor(initialItems: T[] = []) {
     this.items = [...initialItems];
   }
+
+  private notify(): void {
+    this.version++;
+    this.listeners.forEach((listener) => listener());
+  }
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getSnapshot = (): number => {
+    return this.version;
+  };
 
   getAll(): T[] {
     return [...this.items];
@@ -16,6 +36,7 @@ export class GenericStore<T extends Identifiable> {
       return false;
     }
     this.items.push(item);
+    this.notify();
     return true;
   }
 
@@ -29,6 +50,7 @@ export class GenericStore<T extends Identifiable> {
       return false;
     }
     this.items.splice(index, 1);
+    this.notify();
     return true;
   }
 
@@ -48,7 +70,7 @@ export class GenericStore<T extends Identifiable> {
     };
 
     this.items[index] = updatedItem;
-
+    this.notify();
     return updatedItem;
   }
 
