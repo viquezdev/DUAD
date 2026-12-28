@@ -31,6 +31,7 @@ import { ExerciseCatalog } from "./components/ExerciseCatalog/ExerciseCatalog";
 import ExerciseSearch from "./components/ExerciseSearch/ExerciseSearch";
 import { ExerciseReport } from "./components/ExerciseReport/ExerciseReport";
 import type { ProfileType } from "./types/profileType";
+import { useGenericStore } from "./hooks/useGenericStore";
 import "./App.css";
 
 function isProfileType(value: string): value is ProfileType {
@@ -39,9 +40,12 @@ function isProfileType(value: string): value is ProfileType {
 
 function App() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  const { store: userStore, items: users } = useGenericStore<User>();
   const [selectedUserId, setSelectedUserId] = useState<User["id"] | null>(null);
-  const selectedUser = users.find((user) => user.id === selectedUserId) || null;
+  const selectedUser =
+    selectedUserId !== null
+      ? (userStore.getById(selectedUserId) ?? null)
+      : null;
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [profileType, setProfileType] = useState<"user" | "instructor">("user");
   const [selectedApiExercise, setSelectedApiExercise] = useState<Pick<
@@ -89,21 +93,19 @@ function App() {
     setSelectedInvalidExercise(null);
   };
   const handleUserSubmit = (data: UserFormData) => {
-    const newUserId = users.length + 1;
-    setUsers((currentUsers) => [
-      ...currentUsers,
-      {
-        id: newUserId,
-        name: data.name,
-        age: data.age,
-        email: data.email,
-        experienceLevel: data.experienceLevel,
-        membershipPlan: data.membershipPlan,
-        startDate: data.startDate,
-        isActive: data.isActive,
-      },
-    ]);
-    setSelectedUserId(newUserId);
+    const currentUsers = userStore.getAll();
+    const newUserId =
+      currentUsers.length === 0
+        ? 1
+        : Math.max(...currentUsers.map((user) => user.id)) + 1;
+    const newUser: User = {
+      ...data,
+      id: newUserId,
+    };
+    const wasAdded = userStore.add(newUser);
+    if (wasAdded) {
+      setSelectedUserId(newUserId);
+    }
   };
   const handleInstructorSubmit = (data: InstructorFormData) => {
     const newInstructorId = instructors.length + 1;
@@ -137,39 +139,24 @@ function App() {
     if (selectedUserId === null) {
       return;
     }
-
-    setUsers((currentUsers) =>
-      currentUsers.map((user) =>
-        user.id === selectedUserId ? { ...user, routine: newRoutine } : user,
-      ),
-    );
+    userStore.update(selectedUserId, { routine: newRoutine });
   };
   const handleUpdateSessionComment = (day: DayOfWeek, comment: string) => {
     if (selectedUserId === null) {
       return;
     }
-    setUsers((currentUsers) =>
-      currentUsers.map((user) => {
-        if (user.id !== selectedUserId || !user.routine) {
-          return user;
-        }
-        return {
-          ...user,
-          routine: {
-            ...user.routine,
-            sessions: user.routine.sessions.map((session) => {
-              if (session.day !== day) {
-                return session;
-              }
-              return {
-                ...session,
-                comment: comment,
-              };
-            }),
-          },
-        };
-      }),
+    const user = userStore.getById(selectedUserId);
+    if (!user || !user.routine) {
+      return;
+    }
+    const updatedSessions = user.routine.sessions.map((session) =>
+      session.day === day ? { ...session, comment } : session,
     );
+    const updatedRoutine: WeeklyRoutine = {
+      ...user.routine,
+      sessions: updatedSessions,
+    };
+    userStore.update(selectedUserId, { routine: updatedRoutine });
   };
   const handleUpdateExerciseStatus = (
     day: DayOfWeek,
@@ -179,42 +166,28 @@ function App() {
     if (selectedUserId === null) {
       return;
     }
-
-    setUsers((currentUsers) =>
-      currentUsers.map((user) => {
-        if (user.id !== selectedUserId || !user.routine) {
-          return user;
-        }
-
-        return {
-          ...user,
-          routine: {
-            ...user.routine,
-            sessions: user.routine.sessions.map((session) => {
-              if (session.day !== day) {
-                return session;
-              }
-
-              return {
-                ...session,
-                exercises: session.exercises.map((exercise) =>
-                  exercise.id === exerciseId
-                    ? {
-                        ...exercise,
-                        status: status,
-                      }
-                    : exercise,
-                ),
-              };
-            }),
-          },
-        };
-      }),
-    );
+    const user = userStore.getById(selectedUserId);
+    if (!user || !user.routine) {
+      return;
+    }
+    const updatedSessions = user.routine.sessions.map((session) => {
+      if (session.day !== day) {
+        return session;
+      }
+      const updatedExercises = session.exercises.map((exercise) =>
+        exercise.id === exerciseId ? { ...exercise, status } : exercise,
+      );
+      return { ...session, exercises: updatedExercises };
+    });
+    const updatedRoutine: WeeklyRoutine = {
+      ...user.routine,
+      sessions: updatedSessions,
+    };
+    userStore.update(selectedUserId, { routine: updatedRoutine });
   };
 
   const handleAssignUser = (instructorId: InstructorId, userId: UserId) => {
-    const userExists = users.some((user) => user.id === userId);
+    const userExists = userStore.getById(userId) !== undefined;
 
     if (!userExists) {
       return;
