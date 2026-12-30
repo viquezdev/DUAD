@@ -7,7 +7,6 @@ import { calculatePace } from "../../utils/fitness";
 
 interface ExerciseReportProps {
   exercises: Exercise[];
-  apiExerciseIds: Exercise["id"][];
   invalidExercises: unknown[];
 }
 
@@ -37,19 +36,18 @@ function calculateReportTotals(exercises: Exercise[]) {
 
 export function ExerciseReport({
   exercises,
-  apiExerciseIds,
   invalidExercises,
 }: ExerciseReportProps) {
   const groupedExercises = groupExercisesByCategory(exercises);
 
   const totals = calculateReportTotals(exercises);
 
-  const apiExercises = exercises.filter((exercise) =>
-    apiExerciseIds.includes(exercise.id),
+  const apiExercises = exercises.filter(
+    (exercise) => exercise.source === "api",
   );
 
   const localExercises = exercises.filter(
-    (exercise) => !apiExerciseIds.includes(exercise.id),
+    (exercise) => exercise.source === "local",
   );
 
   return (

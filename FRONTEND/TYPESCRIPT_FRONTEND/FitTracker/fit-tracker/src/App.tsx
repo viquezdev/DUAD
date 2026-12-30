@@ -32,6 +32,7 @@ import ExerciseSearch from "./components/ExerciseSearch/ExerciseSearch";
 import { ExerciseReport } from "./components/ExerciseReport/ExerciseReport";
 import type { ProfileType } from "./types/profileType";
 import { useGenericStore } from "./hooks/useGenericStore";
+import type { ExerciseSource } from "./types/exerciseSource";
 import "./App.css";
 
 function isProfileType(value: string): value is ProfileType {
@@ -39,7 +40,8 @@ function isProfileType(value: string): value is ProfileType {
 }
 
 function App() {
-  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const { store: exerciseStore, items: exercises } =
+    useGenericStore<Exercise>();
   const { store: userStore, items: users } = useGenericStore<User>();
   const [selectedUserId, setSelectedUserId] = useState<User["id"] | null>(null);
   const selectedUser =
@@ -52,7 +54,6 @@ function App() {
     NewExercise,
     "name" | "category"
   > | null>(null);
-  const [apiExerciseIds, setApiExerciseIds] = useState<Exercise["id"][]>([]);
   const [selectedInvalidExercise, setSelectedInvalidExercise] =
     useState<Partial<Pick<NewExercise, "name" | "category">> | null>(null);
   const [exerciseFormKey, setExerciseFormKey] = useState<number>(0);
@@ -82,14 +83,11 @@ function App() {
     setExerciseFormKey((currentKey) => currentKey + 1);
   };
   const handleApiExerciseSubmit = (data: NewExercise) => {
-    const exerciseId = handleExerciseSubmit(data);
-
-    setApiExerciseIds((currentIds) => [...currentIds, exerciseId]);
-
+    handleExerciseSubmit(data, "api");
     setSelectedApiExercise(null);
   };
   const handleInvalidExerciseSubmit = (data: NewExercise) => {
-    handleExerciseSubmit(data);
+    handleExerciseSubmit(data, "api");
     setSelectedInvalidExercise(null);
   };
   const handleUserSubmit = (data: UserFormData) => {
@@ -120,18 +118,23 @@ function App() {
       },
     ]);
   };
-  const handleExerciseSubmit = (data: NewExercise): Exercise["id"] => {
+  const handleExerciseSubmit = (
+    data: NewExercise,
+    source: ExerciseSource = "local",
+  ): Exercise["id"] => {
+    const currentExercises = exerciseStore.getAll();
     const nextId =
-      exercises.length === 0
+      currentExercises.length === 0
         ? 1
-        : Math.max(...exercises.map((exercise) => exercise.id)) + 1;
+        : Math.max(...currentExercises.map((exercise) => exercise.id)) + 1;
 
     const newExercise: Exercise = {
       ...data,
       id: nextId,
+      source,
     };
 
-    setExercises((currentExercises) => [...currentExercises, newExercise]);
+    exerciseStore.add(newExercise);
 
     return nextId;
   };
@@ -392,7 +395,6 @@ function App() {
           <section className="card">
             <ExerciseReport
               exercises={exercises}
-              apiExerciseIds={apiExerciseIds}
               invalidExercises={invalidExercises}
             />
           </section>
