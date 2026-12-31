@@ -7,3 +7,5 @@ export interface WeeklyRoutine {
   startDate: Date;
   sessions: DaySession[];
 }
+
+export type NewRoutine = Omit<WeeklyRoutine, "id">;

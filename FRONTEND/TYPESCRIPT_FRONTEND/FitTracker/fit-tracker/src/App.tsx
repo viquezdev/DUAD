@@ -3,7 +3,7 @@ import type { UserFormData } from "./components/UserForm/UserForm";
 import { useState } from "react";
 import { ExerciseForm } from "./components/ExerciseForm/ExerciseForm";
 import type { Exercise, NewExercise } from "./types/exercise";
-import type { WeeklyRoutine } from "./types/weeklyRoutine";
+import type { WeeklyRoutine, NewRoutine } from "./types/weeklyRoutine";
 import type { DayOfWeek } from "./types/dayOfWeek";
 import type { RoutineExercise } from "./types/routineExercise";
 import { RoutineView } from "./components/RoutineView/RoutineView";
@@ -43,10 +43,16 @@ function App() {
   const { store: exerciseStore, items: exercises } =
     useGenericStore<Exercise>();
   const { store: userStore, items: users } = useGenericStore<User>();
+  const { store: routineStore, items: routines } =
+    useGenericStore<WeeklyRoutine>();
   const [selectedUserId, setSelectedUserId] = useState<User["id"] | null>(null);
   const selectedUser =
     selectedUserId !== null
       ? (userStore.getById(selectedUserId) ?? null)
+      : null;
+  const selectedRoutine: WeeklyRoutine | null =
+    selectedUser?.routineId !== undefined
+      ? (routineStore.getById(selectedUser.routineId) ?? null)
       : null;
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [profileType, setProfileType] = useState<"user" | "instructor">("user");
@@ -138,55 +144,66 @@ function App() {
 
     return nextId;
   };
-  const handleRoutineCreate = (newRoutine: WeeklyRoutine) => {
+  const handleRoutineCreate = (data: NewRoutine): boolean => {
     if (selectedUserId === null) {
-      return;
-    }
-    userStore.update(selectedUserId, { routine: newRoutine });
-  };
-  const handleUpdateSessionComment = (day: DayOfWeek, comment: string) => {
-    if (selectedUserId === null) {
-      return;
+      return false;
     }
     const user = userStore.getById(selectedUserId);
-    if (!user || !user.routine) {
+    if (!user) {
+      return false;
+    }
+    const previousRoutineId = user.routineId;
+    const currentRoutines = routineStore.getAll();
+    const newRoutineId =
+      currentRoutines.length === 0
+        ? 1
+        : Math.max(...currentRoutines.map((routine) => routine.id)) + 1;
+    const newRoutine: WeeklyRoutine = {
+      ...data,
+      id: newRoutineId,
+    };
+    const wasAdded = routineStore.add(newRoutine);
+    if (!wasAdded) {
+      return false;
+    }
+    const updateUser = userStore.update(user.id, { routineId: newRoutine.id });
+    if (!updateUser) {
+      routineStore.remove(newRoutine.id);
+      return false;
+    }
+    if (previousRoutineId !== undefined) {
+      routineStore.remove(previousRoutineId);
+    }
+    return true;
+  };
+  const handleUpdateSessionComment = (day: DayOfWeek, comment: string) => {
+    if (selectedRoutine === null) {
       return;
     }
-    const updatedSessions = user.routine.sessions.map((session) =>
+    const updatedSessions = selectedRoutine.sessions.map((session) =>
       session.day === day ? { ...session, comment } : session,
     );
-    const updatedRoutine: WeeklyRoutine = {
-      ...user.routine,
-      sessions: updatedSessions,
-    };
-    userStore.update(selectedUserId, { routine: updatedRoutine });
+
+    routineStore.update(selectedRoutine.id, { sessions: updatedSessions });
   };
   const handleUpdateExerciseStatus = (
     day: DayOfWeek,
     exerciseId: RoutineExercise["id"],
     status: RoutineExercise["status"],
   ) => {
-    if (selectedUserId === null) {
+    if (selectedRoutine === null) {
       return;
     }
-    const user = userStore.getById(selectedUserId);
-    if (!user || !user.routine) {
-      return;
-    }
-    const updatedSessions = user.routine.sessions.map((session) => {
-      if (session.day !== day) {
-        return session;
+    const updatedSessions = selectedRoutine.sessions.map((session) => {
+      if (session.day === day) {
+        const updatedExercises = session.exercises.map((exercise) =>
+          exercise.id === exerciseId ? { ...exercise, status } : exercise,
+        );
+        return { ...session, exercises: updatedExercises };
       }
-      const updatedExercises = session.exercises.map((exercise) =>
-        exercise.id === exerciseId ? { ...exercise, status } : exercise,
-      );
-      return { ...session, exercises: updatedExercises };
+      return session;
     });
-    const updatedRoutine: WeeklyRoutine = {
-      ...user.routine,
-      sessions: updatedSessions,
-    };
-    userStore.update(selectedUserId, { routine: updatedRoutine });
+    routineStore.update(selectedRoutine.id, { sessions: updatedSessions });
   };
 
   const handleAssignUser = (instructorId: InstructorId, userId: UserId) => {
@@ -225,8 +242,8 @@ function App() {
     (total, exercise) => total + calculateCalories(exercise),
     0,
   );
-  const weeklyLoad = selectedUser?.routine
-    ? calculateWeeklyLoad(selectedUser.routine)
+  const weeklyLoad = selectedRoutine
+    ? calculateWeeklyLoad(selectedRoutine)
     : null;
   const restRecommendation = weeklyLoad
     ? getRestRecommendation(weeklyLoad)
@@ -283,7 +300,11 @@ function App() {
 
           <section className="card">
             <h2>Instructores y usuarios asignados</h2>
-            <InstructorView instructors={instructors} users={users} />
+            <InstructorView
+              instructors={instructors}
+              users={users}
+              routines={routines}
+            />
           </section>
 
           <section className="card">
@@ -451,7 +472,7 @@ function App() {
 
           {selectedUser && (
             <>
-              {selectedUser.routine && (
+              {selectedRoutine && (
                 <p className="routine-warning">
                   Este usuario ya tiene una rutina asignada. Si creas una nueva,
                   reemplazará la anterior.
@@ -466,9 +487,9 @@ function App() {
             </>
           )}
 
-          {selectedUser?.routine && (
+          {selectedRoutine && (
             <RoutineView
-              routine={selectedUser.routine}
+              routine={selectedRoutine}
               onUpdateSessionComment={handleUpdateSessionComment}
               onUpdateExerciseStatus={handleUpdateExerciseStatus}
             />

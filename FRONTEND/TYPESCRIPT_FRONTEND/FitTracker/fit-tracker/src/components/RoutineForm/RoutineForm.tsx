@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WeeklyRoutine } from "../../types/weeklyRoutine";
+import type { NewRoutine } from "../../types/weeklyRoutine";
 import type { DayOfWeek } from "../../types/dayOfWeek";
 import type { DaySession } from "../../types/daySession";
 import type { RoutineExercise } from "../../types/routineExercise";
@@ -22,7 +22,7 @@ function isDayOfWeek(value: string): value is DayOfWeek {
 
 interface RoutineFormProps {
   exercises: Exercise[];
-  onCreateRoutine: (routine: WeeklyRoutine) => void;
+  onCreateRoutine: (routine: NewRoutine) => boolean;
 }
 
 export const RoutineForm = ({
@@ -98,14 +98,13 @@ export const RoutineForm = ({
     setExerciseName("");
     setComment("");
   };
-  const handleCreateRoutine = () => {
-    const newRoutine: WeeklyRoutine = {
-      id: Date.now(),
+  const handleCreateRoutine = (): boolean => {
+    const newRoutine: NewRoutine = {
       name,
       startDate: new Date(),
       sessions: daySessions,
     };
-    onCreateRoutine(newRoutine);
+    return onCreateRoutine(newRoutine);
   };
   return (
     <div className="routine-form">
@@ -115,7 +114,10 @@ export const RoutineForm = ({
           if (!name.trim() || daySessions.length === 0) {
             return;
           }
-          handleCreateRoutine();
+          const wasCreated = handleCreateRoutine();
+          if (!wasCreated) {
+            return;
+          }
           setName("");
           setDay("");
           setExerciseName("");

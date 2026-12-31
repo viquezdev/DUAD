@@ -191,8 +191,10 @@ export const getPendingExercises: GetPendingExercises = (
   return pendingExercises;
 };
 
-export const getWeeklySummary: GetWeeklySummary = (user: User) => {
-  const weeklyRoutine = user.routine;
+export const getWeeklySummary: GetWeeklySummary = (
+  user: User,
+  weeklyRoutine?: WeeklyRoutine,
+) => {
   if (!weeklyRoutine) {
     return {
       name: user.name,
@@ -226,11 +228,16 @@ export const getWeeklySummary: GetWeeklySummary = (user: User) => {
 export const getInstructorWeeklySummaries: GetInstructorWeeklySummaries = (
   instructor: Instructor,
   users: User[],
+  routines: WeeklyRoutine[],
 ) => {
   return instructor.assignedUsers
     .map((userId) => users.find((user) => user.id === userId))
     .filter((user) => user !== undefined)
-    .map((user) => getWeeklySummary(user));
+    .map((user) => {
+      const routine = routines.find((routine) => routine.id === user.routineId);
+
+      return getWeeklySummary(user, routine);
+    });
 };
 
 export const calculateMinutesByCategory: CalculateMinutesByCategory = (

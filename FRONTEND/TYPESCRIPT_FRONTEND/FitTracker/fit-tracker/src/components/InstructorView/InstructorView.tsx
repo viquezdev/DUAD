@@ -3,14 +3,20 @@ import type { Instructor } from "../../types/instructor";
 import type { User } from "../../types/user";
 import { getInstructorWeeklySummaries } from "../../utils/fitness";
 import type { InstructorId } from "../../types/instructorId";
+import type { WeeklyRoutine } from "../../types/weeklyRoutine";
 import "./InstructorView.css";
 
 interface InstructorViewProps {
   instructors: Instructor[];
   users: User[];
+  routines: WeeklyRoutine[];
 }
 
-export function InstructorView({ instructors, users }: InstructorViewProps) {
+export function InstructorView({
+  instructors,
+  users,
+  routines,
+}: InstructorViewProps) {
   const [selectedInstructorId, setSelectedInstructorId] =
     useState<InstructorId | null>(null);
 
@@ -19,7 +25,7 @@ export function InstructorView({ instructors, users }: InstructorViewProps) {
     null;
 
   const weeklySummaries = selectedInstructor
-    ? getInstructorWeeklySummaries(selectedInstructor, users)
+    ? getInstructorWeeklySummaries(selectedInstructor, users, routines)
     : [];
 
   return (

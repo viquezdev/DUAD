@@ -18,10 +18,14 @@ export type FindHighestCalorieDay = (
 export type GetPendingExercises = (
   weeklyRoutine: WeeklyRoutine,
 ) => RoutineExercise[];
-export type GetWeeklySummary = (user: User) => WeeklySummary;
+export type GetWeeklySummary = (
+  user: User,
+  weeklyRoutine?: WeeklyRoutine,
+) => WeeklySummary;
 export type GetInstructorWeeklySummaries = (
   instructor: Instructor,
   users: User[],
+  routines: WeeklyRoutine[],
 ) => WeeklySummary[];
 export type CalculateCalories = (exercise: Exercise) => number;
 export type CalculatePace = (exercise: Exercise) => number | null;
