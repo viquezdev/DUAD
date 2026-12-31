@@ -54,7 +54,8 @@ function App() {
     selectedUser?.routineId !== undefined
       ? (routineStore.getById(selectedUser.routineId) ?? null)
       : null;
-  const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const { store: instructorStore, items: instructors } =
+    useGenericStore<Instructor>();
   const [profileType, setProfileType] = useState<"user" | "instructor">("user");
   const [selectedApiExercise, setSelectedApiExercise] = useState<Pick<
     NewExercise,
@@ -112,17 +113,18 @@ function App() {
     }
   };
   const handleInstructorSubmit = (data: InstructorFormData) => {
-    const newInstructorId = instructors.length + 1;
-    setInstructors((currentInstructors) => [
-      ...currentInstructors,
-      {
-        id: newInstructorId,
-        name: data.name,
-        age: data.age,
-        email: data.email,
-        assignedUsers: [],
-      },
-    ]);
+    const currentInstructors = instructorStore.getAll();
+    const newInstructorId =
+      currentInstructors.length === 0
+        ? 1
+        : Math.max(...currentInstructors.map((instructor) => instructor.id)) +
+          1;
+    const newInstructor: Instructor = {
+      ...data,
+      id: newInstructorId,
+      assignedUsers: [],
+    };
+    instructorStore.add(newInstructor);
   };
   const handleExerciseSubmit = (
     data: NewExercise,
@@ -208,32 +210,25 @@ function App() {
 
   const handleAssignUser = (instructorId: InstructorId, userId: UserId) => {
     const userExists = userStore.getById(userId) !== undefined;
-
     if (!userExists) {
       return;
     }
 
-    setInstructors((currentInstructors) => {
-      const instructorExists = currentInstructors.some(
-        (instructor) => instructor.id === instructorId,
-      );
-
-      const alreadyAssigned = currentInstructors.some((instructor) =>
+    const instructor = instructorStore.getById(instructorId);
+    if (!instructor) {
+      return;
+    }
+    const alreadyAssigned =
+      instructorStore.search((instructor) =>
         instructor.assignedUsers.includes(userId),
-      );
+      ).length > 0;
 
-      if (!instructorExists || alreadyAssigned) {
-        return currentInstructors;
-      }
+    if (alreadyAssigned) {
+      return;
+    }
 
-      return currentInstructors.map((instructor) =>
-        instructor.id === instructorId
-          ? {
-              ...instructor,
-              assignedUsers: [...instructor.assignedUsers, userId],
-            }
-          : instructor,
-      );
+    instructorStore.update(instructorId, {
+      assignedUsers: [...instructor.assignedUsers, userId],
     });
   };
   const longestExercise = findLongestExercise(exercises);
